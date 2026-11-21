@@ -160,6 +160,48 @@ gear.on('skillslot.key', function(character)
     return nil
 end)
 
+-- Teleportation potions (ReBorn: concentration potions converted). The three sizes of the concentration potion (item types 5141, 5146, 5172)
+-- no longer refill combos: drinking one opens the game's list of known portals (the message a portal sends, gear.world.open_teleporter).
+-- Not in combat, and not in territory that belongs to no region; the potion stays then. The `item.use` event is Gear's hook in the potion
+-- handler; only the hero the player controls is asked, everybody else's potion keeps the engine's effect.
+local TELEPORT_POTION = {[5141] = true, [5146] = true, [5172] = true}
+local COMBAT_RADIUS = 1400      -- world units around the hero in which a living enemy means combat
+
+local function in_combat(hero)
+    local x, y, layer = hero:position()
+    if not x then return false end
+    for _, other in ipairs(gear.world.creatures_near(x, y, COMBAT_RADIUS, {layer = layer or 0})) do
+        if other.id ~= hero.id and not other:is_dead() and other:is_creature() and hero:is_enemy(other) then
+            return true
+        end
+    end
+    return false
+end
+
+local function refuse(text)
+    gear.toast.show('Potion of Teleportation', text)
+end
+
+gear.on('item.use', function(e)
+    if not TELEPORT_POTION[e.type] then return nil end
+    local hero = gear.world.hero()
+    if not hero or hero.id ~= e.creature then return nil end
+    if in_combat(hero) then
+        refuse('Cannot be used in combat.')
+        return 'keep'
+    end
+    if not gear.data.regions:of_creature(hero) then
+        refuse('Cannot be used in territory that belongs to no region.')
+        return 'keep'
+    end
+    local ok, err = gear.world.open_teleporter(5)
+    if not ok then
+        print('ReBorn: portal list not opened: ' .. tostring(err))
+        return 'keep'
+    end
+    return 'consume'
+end)
+
 gear.on('load', apply_abilities)
 gear.on('frame', function()
     if not applied.ok then apply_abilities() end
