@@ -148,6 +148,55 @@ gear.on('combat.branch', function(name, vanilla, index, eax)
     if name == 'ai.timer' then return eax == 0xB7 end
     if name == 'ability.dispatch' then return eax == 0x28 end
     if name == 'color.clamp' then return true end
+    -- the combo master (below): the rune selector is always there, the exchange button needs no runes
+    -- (and the gold label stays at price 0: ReBorn removed the jump that hides it, so the maximum level shows "Gold 0")
+    if name == 'master.select' or name == 'master.ready' or name == 'master.gold' then return false end
+end)
+
+-- The combo master (UI_WND_MASTER, the rune exchange page; ReBorn's appended code at DE 01AC7DB4 .. 01AC8219 and the edits in 006D3D50 .. 006D5B80): the
+-- page no longer exchanges runes. The arrows choose a combat art or spell (as the rune it is taught by), the slots for runes are gone (size 0), the
+-- button upgrades the chosen art by one level for 1000 gold times the level it has now (an art the hero does not know yet costs 1000 and is learned at
+-- level 1; at level 255 it can go no further, the price shows 0). The engine pays the price master.price gives (it reads the same table entry for
+-- the button, the colour of the price and the payment) and then calls the exchange, which master.exchange replaces by the level raise.
+local MASTER_GOLD_PER_LEVEL = 1000
+local MASTER_MAX_LEVEL = 255
+
+local function master_price(rune, ability)
+    if ability == 0 then return 0 end
+    local hero = gear.world.hero()
+    local known = hero and hero:ability(ability)
+    local level = known and known.level or 0
+    if level >= MASTER_MAX_LEVEL then return 0 end
+    return MASTER_GOLD_PER_LEVEL * (level + 1)
+end
+
+-- What the page writes besides: ReBorn's appended code at DE 01AC8087 draws the art's name and level ("Eye for an Eye - Level 35", the engine's own
+-- text of the art, font 3) at the left of the page, and 01AC7E1D, when the art is at level 255 (the price is 0 then), the red text "Maximum Level
+-- Attained" (text 0x1327CD45 of the second text table) under the result box. An art the hero does not know yet shows level 0.
+local function master_level(ability)
+    local hero = gear.world.hero()
+    local known = hero and hero:ability(ability)
+    return known and known.level or 0
+end
+
+gear.on('master.describe', function(rune, ability)
+    if ability == 0 then return nil end
+    return master_level(ability)
+end)
+gear.on('master.maximum', function(rune, ability)
+    return ability ~= 0 and master_level(ability) >= MASTER_MAX_LEVEL
+end)
+gear.on('master.layout', function() return true end)
+gear.on('master.price', function(rune, ability) return master_price(rune, ability) end)
+gear.on('master.exchange', function(rune, ability)
+    local hero = gear.world.hero()
+    if not hero or ability == 0 then return true end
+    if hero:ability(ability) then
+        hero:raise(ability, 1)
+    else
+        hero:learn(ability, 1)
+    end
+    return true
 end)
 
 -- skillslot.key (B8, the cave at DE 01ACC770): ReBorn routes the digit keys itself. '1'..'5' choose the slots 1..5 as the engine does (page choice,

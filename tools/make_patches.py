@@ -461,6 +461,7 @@ def main():
             orig = open(base, 'rb').read()
             if rel_patch.startswith('patches/texts/'):
                 # a text table: the texts that are new or differ, by id (readable), not byte runs
+                mine = restext.fix_color_tags(mine)
                 set_, remove = restext.delta(mine, orig)
                 assert restext.apply(orig, set_, remove) == mine, 'the text patch for %s does not rebuild the file' % game
                 ops = [None] * (len(set_) + len(remove))
