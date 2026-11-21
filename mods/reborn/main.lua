@@ -265,6 +265,21 @@ gear.on('item.use', function(e)
         return 'consume'
     end
     return nil
+-- kill.recorded (ReBorn's appended code at DE 01AC8319, entered from the engine's kill statistics record ENG 0x424250): every kill the local hero or a
+-- creature it owns scores (any creature type, with or without experience) gives each of the local hero's four combos 2% of its regeneration time
+-- (`total`): charge += total / 100 * 2 for a combo that is not ready (total > charge). Nothing is clamped (a charge may end a little over the
+-- total, which counts as ready); empty slots have total 0 and are skipped by the same test. Changelist: "Combos restores by 2% when you kill an
+-- enemy".
+local COMBO_KILL_PERCENT = 2
+gear.on('kill.recorded', function()
+    local hero = gear.world.hero()
+    local combos = hero and hero:combos()
+    if not combos then return end
+    for _, combo in ipairs(combos) do
+        if combo.total > combo.charge then
+            hero:set_combo_charge(combo.slot, combo.charge + combo.total / 100 * COMBO_KILL_PERCENT)
+        end
+    end
 end)
 
 gear.on('load', apply_abilities)

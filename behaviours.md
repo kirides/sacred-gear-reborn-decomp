@@ -306,6 +306,27 @@ constructors (`0x6C9F60`, `0x6CB530`, `0x6CCBD0`, `0x6E7AF0`, `0x6EB3E0`, `0x6AC
 `cUI_Manager` creation (`0x759AF0`) and the engine frame (`0x60DD20`), plus the 12 jumps from `FUN_00618090` and 3 from `FUN_00757840` (the
 event handlers; the quick cast cave is called from the skill-slot handler `0x6E1BC0`, B8).
 
+## B17 Combos regenerate 2% per kill - decoded and re-created (`kill.recorded`)
+
+Changelist: "Combos restores by 2% when you kill an enemy. This allows you to effectively use combos without concentration potions."
+
+- **Where.** One cave, `data/cave_hooks.json` entry `00424370 -> 01AC8319` (DE; ENG `004244A0`), inside the engine's kill statistics record `FUN_00424250`
+  (ENG; thiscall on the statistics block, 17 stack words, `ret 0x44`). The record counts a kill in a per-id counter (0x300 records of 16 bytes from the block's start;
+  the id is the killed creature's *type*) and in the total at `+0x56F0`; the cave sits in front of the total's `cmp eax, 0x7fffffff`.
+  The record is called from the death handler `FUN_0052E2D0` (ENG) at two places, `0x534A5C` (the killing blow: `Killer ref %d ... PrimExp %d`) and
+  `0x5364C7` (the death event of the creature), both only when the killer's id is the local hero's id (`FUN_007D84A0()+0x14`) or, in the first place, the killer's
+  owner (`+0x251`, a summoner or hero: minions and summons) is. Any dying creature counts, whatever it is (the cave has no test of the victim) and also when
+  the kill gives no experience.
+- **What the cave does.** `edi` is the local hero's stats block (`FUN_00603E30() + 0x3A8`, set by the function itself, 0 if there is no hero: ReBorn would
+  fault), whose combo slots are the vector at `+0x10E` of 0x26-byte entries: `+0x1A` the combo's regeneration time (`total`, the arts' sum), `+0x22` how
+  far it has regenerated (`charge`, a float; the engine adds the elapsed time each frame and a combo is ready when `total <= charge`, `FUN_00581A60`).
+  For each of the four slots: `if (total > charge) charge += total / 100 * 2` (`[0x60E528]` = 100.0, `[0x01ADB510]` = 2.0). No clamp (the charge may end above the
+  total, which is ready), no test of the slot's arts (empty slots have total 0 and fail the test). Not the companions: only the one hero `FUN_00603E30` returns.
+- **Re-created** by the event `kill.recorded` (a hook on `FUN_00424250` that runs it and then tells the mods: `e.id` is the engine's record id = the victim's type)
+  and `creature:set_combo_charge(slot, charge)`; the handler is in `main.lua` (`kill.recorded`). The existing `kill` event is not enough: it is built from the
+  network messages (death `0x17D`, an experience award `0x127` within 250 ms), so it has no killer for a kill without experience, is delivered one tick later
+  and (single player) did not fire at all in the test run.
+
 ## Proposed named hooks (one list, to confirm before any is implemented)
 
 | Hook / API | What it carries | Behaviours |
