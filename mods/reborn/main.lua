@@ -160,6 +160,35 @@ gear.on('skillslot.key', function(character)
     return nil
 end)
 
+-- potion.pick (the cave at DE 01ADBC80 and one patched call, DE 006DB3F6 = ENG 006DB676): "Added mentor potions to the merchant's assortment".
+-- The engine's potion picker ENG 0043B1A0 (mode, flag, tier) gives 60% the healing potion (tier 5), else a random tier; the callers pass flag 1, which keeps
+-- the tiers 0 and 1 (mentor potions) out: 2 .. 4 (Hell's blood, antidote, concentration). ReBorn copies the picker into its appended code with its own table
+-- and calls the copy from ONE place, the first stock of a merchant (the merchant window shows a merchant it did not show last: the stock of potions it sells,
+-- merchants with the category 9), with flag 0: now the tiers 0 .. 4 are drawn evenly in those 40%, so the mentor potions (tier 1) are in. Every other caller
+-- (the merchant's later visits and refreshes, the creatures' potion drops, the loot) keeps the engine's picker and its table. ReBorn's table differs from
+-- the engine's in row 0 only: the item type 5620 for all three sizes where the engine has the mentor potions (which row 1 keeps).
+-- Rows = tiers 0 .. 5; columns = small, medium, large (the engine's table: ENG 009499B4, 3 item types per row).
+local POTION_TIERS = {
+    [0] = {5620, 5620, 5620},       -- the engine: the mentor potions 5169 / 5143 / 5138
+    [1] = {5169, 5143, 5138},       -- Schwacher / Trank / Starker Trank des Mentors
+    [2] = {5168, 5142, 5137},       -- Sog der Hoelle
+    [3] = {5170, 5144, 5139},       -- Antidot der Viper
+    [4] = {5172, 5146, 5141},       -- Trank der Konzentration (ReBorn: the teleportation potion)
+    [5] = {5171, 5145, 5140},       -- Heiltrank
+}
+gear.on('potion.pick', function(e)
+    if e.site ~= 'merchant.first' then return nil end
+    local tier = 5
+    if math.random(0, 999) > 600 then tier = math.random(0, 4) end      -- flag 0: lowest tier 0 (the engine's callers pass 1: lowest tier 2)
+    if e.tier > -1 and e.tier < 6 then tier = e.tier end
+    local column                                                        -- the size: `mode` 0 small, 1 small or medium, 2 medium or large, else large
+    if e.mode == 0 then column = 1
+    elseif e.mode == 1 then column = 1 + math.random(0, 1)
+    elseif e.mode == 2 then column = 2 + math.random(0, 1)
+    else column = 3 end
+    return POTION_TIERS[tier][column]
+end)
+
 gear.on('load', apply_abilities)
 gear.on('frame', function()
     if not applied.ok then apply_abilities() end

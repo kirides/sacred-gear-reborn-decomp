@@ -306,6 +306,28 @@ constructors (`0x6C9F60`, `0x6CB530`, `0x6CCBD0`, `0x6E7AF0`, `0x6EB3E0`, `0x6AC
 `cUI_Manager` creation (`0x759AF0`) and the engine frame (`0x60DD20`), plus the 12 jumps from `FUN_00618090` and 3 from `FUN_00757840` (the
 event handlers; the quick cast cave is called from the skill-slot handler `0x6E1BC0`, B8).
 
+## B18 Mentor potions in the merchant's stock - decoded and re-created (`potion.pick`)
+
+Changelist: "Added mentor potions to the merchant's assortment (as it was in earlier versions of Sacred)."
+
+- **No data change.** The merchants' stock is not in the scripts or `balance.bin` (`out-test/manifest.json`: the changed script edits are spawn tables and two objects).
+  A merchant that sells potions (its category list has the category 9, `FUN_006D97F0`) gets its potions in the merchant window's receive-event handler
+  `FUN_006DAD90` (ENG): `FUN_0043B1A0(difficulty, 1, -1)` (the potion picker) called in a loop, a random count of `trunc(rand / 32768 * 12 + 4)` times (4 to 16), only while
+  the shop holds fewer than 8 potions (`FUN_005DA810(1) < 8`).
+- **The picker** `FUN_0043B1A0(mode, flag, tier)` (stdcall, ret 0xC): tier 5 with 60% (healing), else `rand % (5 - lo) + lo` with `lo = flag ? 2 : 0`; a `tier` 0..5 overrides;
+  the item type is `table[tier][column]` (ENG `0x9499B4`, six rows of three types: small, medium, large; rows 0 and 1 the mentor potions 5169 / 5143 / 5138,
+  2 Hell's blood 5168 / 5142 / 5137, 3 antidote 5170 / 5144 / 5139, 4 concentration 5172 / 5146 / 5141, 5 healing 5171 / 5145 / 5140); the column from `mode` (the game
+  difficulty at all merchant calls): 0 small, 1 small or medium, 2 medium or large, 3 and 4 large. Every caller passes `flag = 1` (merchants: the stock of the potion shop, and
+  `FUN_0043B1A0(difficulty, 0, -1)` for the creatures' potion drops, which therefore can drop mentor potions): the tiers 0 and 1 are out of the merchants' stock in the English game.
+- **ReBorn.** `cave 006DB673 -> 01ADBC80` (ENG; DE `006DB3F6`): ReBorn appended a copy of the picker (same code) with its own table at `01ADBE00`, and changed
+  **one** of the three merchant call sites, the first of them (the merchant window shows a merchant that it did not show last: `push 1` -> `push 0` for `flag`, `call` -> the copy).
+  The other two sites (the same merchant opened again; the window's refresh message) and all other callers (the drops, the loot, two merchant helpers) still call the engine's
+  function and its table. So at the first stock of a merchant the 40% non-healing picks are drawn from the tiers 0 .. 4 evenly (8% each), the mentor potions are tier 1.
+  ReBorn's table is the engine's except row 0: the item type 5620 (a rune, "Verlorene Kampfkunst") three times where the engine has the mentor potions.
+  No price changes (the price comes from the item record), no stock count change (the loop and its count are the engine's).
+- **Re-created** by the event `potion.pick` (a hook on the picker: `mode`, `flag`, `tier`, the caller's return address and its name; a handler answers with an item type)
+  and the handler in `main.lua`, which answers only for the site `merchant.first` and draws like the engine's code with `flag = 0` from ReBorn's table.
+
 ## Proposed named hooks (one list, to confirm before any is implemented)
 
 | Hook / API | What it carries | Behaviours |
