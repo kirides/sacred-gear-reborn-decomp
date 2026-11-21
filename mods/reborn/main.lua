@@ -265,6 +265,8 @@ gear.on('item.use', function(e)
         return 'consume'
     end
     return nil
+end)
+
 -- kill.recorded (ReBorn's appended code at DE 01AC8319, entered from the engine's kill statistics record ENG 0x424250): every kill the local hero or a
 -- creature it owns scores (any creature type, with or without experience) gives each of the local hero's four combos 2% of its regeneration time
 -- (`total`): charge += total / 100 * 2 for a combo that is not ready (total > charge). Nothing is clamped (a charge may end a little over the
@@ -280,6 +282,8 @@ gear.on('kill.recorded', function()
             hero:set_combo_charge(combo.slot, combo.charge + combo.total / 100 * COMBO_KILL_PERCENT)
         end
     end
+end)
+
 -- potion.pick (the cave at DE 01ADBC80 and one patched call, DE 006DB3F6 = ENG 006DB676): "Added mentor potions to the merchant's assortment".
 -- The engine's potion picker ENG 0043B1A0 (mode, flag, tier) gives 60% the healing potion (tier 5), else a random tier; the callers pass flag 1, which keeps
 -- the tiers 0 and 1 (mentor potions) out: 2 .. 4 (Hell's blood, antidote, concentration). ReBorn copies the picker into its appended code with its own table
