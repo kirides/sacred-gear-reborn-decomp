@@ -149,7 +149,8 @@ gear.on('combat.branch', function(name, vanilla, index, eax)
     if name == 'ability.dispatch' then return eax == 0x28 end
     if name == 'color.clamp' then return true end
     -- the combo master (below): the rune selector is always there, the exchange button needs no runes
-    if name == 'master.select' or name == 'master.ready' then return false end
+    -- (and the gold label stays at price 0: ReBorn removed the jump that hides it, so the maximum level shows "Gold 0")
+    if name == 'master.select' or name == 'master.ready' or name == 'master.gold' then return false end
 end)
 
 -- The combo master (UI_WND_MASTER, the rune exchange page; ReBorn's appended code at DE 01AC7DB4 .. 01AC8219 and the edits in 006D3D50 .. 006D5B80): the
@@ -169,6 +170,22 @@ local function master_price(rune, ability)
     return MASTER_GOLD_PER_LEVEL * (level + 1)
 end
 
+-- What the page writes besides: ReBorn's appended code at DE 01AC8087 draws the art's name and level ("Eye for an Eye - Level 35", the engine's own
+-- text of the art, font 3) at the left of the page, and 01AC7E1D, when the art is at level 255 (the price is 0 then), the red text "Maximum Level
+-- Attained" (text 0x1327CD45 of the second text table) under the result box. An art the hero does not know yet shows level 0.
+local function master_level(ability)
+    local hero = gear.world.hero()
+    local known = hero and hero:ability(ability)
+    return known and known.level or 0
+end
+
+gear.on('master.describe', function(rune, ability)
+    if ability == 0 then return nil end
+    return master_level(ability)
+end)
+gear.on('master.maximum', function(rune, ability)
+    return ability ~= 0 and master_level(ability) >= MASTER_MAX_LEVEL
+end)
 gear.on('master.layout', function() return true end)
 gear.on('master.price', function(rune, ability) return master_price(rune, ability) end)
 gear.on('master.exchange', function(rune, ability)

@@ -349,5 +349,22 @@ code (`FUN_00571710` for T2). Also the ability names (needs `gear.text.get`).
 ReBorn's edits of the master window's rune exchange page (DE 006D3D74, 006D4720 .. 006D5960, the appended code at 01AC7DB4 .. 01AC8219) turn it into
 a gold purchase: the selector arrows are always there, the four rune slots have no size, the price is 1000 gold times the level the chosen art
 has now (an unknown art costs 1000 and is learned at level 1), the exchange raises the level by one and takes no runes. mods/reborn/main.lua
-re-creates it on the Gear events `master.price`, `master.layout`, `master.exchange` and the `combat.branch` sites `master.select` and `master.ready`.
-Not ported: the art's description ReBorn draws on the left of the page (01AC8087) and the "maximum level" message (01AC7E1D).
+re-creates it on the Gear events `master.price`, `master.layout`, `master.exchange`, `master.describe`, `master.maximum` and the `combat.branch` sites
+`master.select`, `master.ready` and `master.gold`.
+
+Two more things ReBorn draws from inside the page's render function (DE 006D4720; its code is called at 006D48EF and 006D48E4):
+
+* 01AC8087, the art description: the engine's own text of the chosen art or spell ("<name> - Level <n>", the record's function 004D2020 / 004D27B0 with
+  the format 1, the text 0x42E being the word Level) in the game's font 3, white, at 0x10, 0x8C of the page (the page header is at 0x10, 0x3E in font 1;
+  ReBorn adds its HD margins to 0x10 / 0x8C, `(width - 1024) / 2` and `(height - 768) / 2`, which are 0 in the 1024 x 768 layout and in the game's own
+  layout). The level is the hero's level of the art (0 if it does not know it yet, 255 shown as 255). `master.describe` returns the level to show.
+* 01AC7E1D, the maximum level message: when the art is at level 255 (the byte 0xFF of the hero's ability entry) the price is 0 and the page writes the text
+  0x1327CD45 of the game's second text table ("Maximum Level Attained") in red (0xFFFF0000), font 3, centered on the result box, at y 0x12C of the page,
+  under the box. ReBorn also removed the jump (DE 006D48FA) that hides the gold label and price when the price is 0: at the maximum level the label shows
+  "Gold 0" (`master.gold` returns false). The exchange button is not disabled there: ReBorn's click check compares the gold with the last price the
+  page computed (the table entry it fills, which stays stale at the maximum), so a purchase there takes no gold in this port (price 0) and raises nothing
+  (the engine's raise refuses a level above 255).
+
+The tooltips of the page (texts 82979225 / 82979227 / 82979230 of ReBorn's SRglbl.res) have, in the German table, colour codes with ten hex digits
+(`<colorw=FFFFFFFF80>`): the game reads eight digits and drops 17 characters of the code, so ReBorn itself shows "0>Kampfkunst" there. The mod's
+German text patch has the codes as meant (tools/restext.py `fix_color_tags`, applied by tools/make_patches.py).

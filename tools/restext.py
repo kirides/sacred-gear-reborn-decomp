@@ -31,6 +31,21 @@ def build(entries):
     return bytes(head + pool)
 
 
+def fix_color_tags(data):
+    """ReBorn's German table has three texts (82979225, 82979227, 82979230: the combo master's page) whose colour codes have ten hex digits,
+    `<colorw=FFFFFFFF80>` instead of `<colorw=FFFFFF80>`. The game reads the eight digits after `colorw=` and drops the code's 17 characters, so the
+    two digits left show up in the text ("0>Kampfkunst"): ReBorn itself shows that. The patched table has the code as it was meant."""
+    entries = parse(data)
+    changed = False
+    for ident, items in entries.items():
+        for n, (flags, text) in enumerate(items):
+            fixed = text.decode('utf-16le').replace('FFFFFFFF80>', 'FFFFFF80>')
+            if fixed.encode('utf-16le') != text:
+                items[n] = (flags, fixed.encode('utf-16le'))
+                changed = True
+    return build(entries) if changed else data
+
+
 def delta(new, old):
     a, b = parse(new), parse(old)
     set_ = {i: v for i, v in a.items() if b.get(i) != v}
