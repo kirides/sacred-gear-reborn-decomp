@@ -343,3 +343,11 @@ Still to do, as listed below:
 
 Next: the remaining appended-code hooks (B9), the 17 condition flips (B10), B7, and naming the T1/T2 fields marked `unk_` by reading the effect
 code (`FUN_00571710` for T2). Also the ability names (needs `gear.text.get`).
+
+## Combo master: gold instead of runes (cUI_MasterLotto)
+
+ReBorn's edits of the master window's rune exchange page (DE 006D3D74, 006D4720 .. 006D5960, the appended code at 01AC7DB4 .. 01AC8219) turn it into
+a gold purchase: the selector arrows are always there, the four rune slots have no size, the price is 1000 gold times the level the chosen art
+has now (an unknown art costs 1000 and is learned at level 1), the exchange raises the level by one and takes no runes. mods/reborn/main.lua
+re-creates it on the Gear events `master.price`, `master.layout`, `master.exchange` and the `combat.branch` sites `master.select` and `master.ready`.
+Not ported: the art's description ReBorn draws on the left of the page (01AC8087) and the "maximum level" message (01AC7E1D).
