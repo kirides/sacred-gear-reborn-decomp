@@ -160,46 +160,62 @@ gear.on('skillslot.key', function(character)
     return nil
 end)
 
--- Teleportation potions (ReBorn: concentration potions converted). The three sizes of the concentration potion (item types 5141, 5146, 5172)
--- no longer refill combos: drinking one opens the game's list of known portals (the message a portal sends, gear.world.open_teleporter).
--- Not in combat, and not in territory that belongs to no region; the potion stays then. The `item.use` event is Gear's hook in the potion
--- handler; only the hero the player controls is asked, everybody else's potion keeps the engine's effect.
+-- Potions. The `item.use` event is Gear's hook in the engine's potion handler (ENG 005CAA60, DE 005CA950); a handler answers 'consume' (no
+-- effect of the engine's, the potion is used up) or 'keep' (no effect, the potion stays; the drinking sound plays as in ReBorn) or nil (the
+-- engine's effect).
+--
+-- Teleportation potions (ReBorn: the concentration potions converted). The three sizes (item types 5141, 5146, 5172; ReBorn's code sends the
+-- same effect, the combo refill 10, for all three and nothing in the potion handler uses them up) no longer refill combos: the effect
+-- opens the game's list of known portals, as ReBorn's code in the creature handler (cave DE 01ADB810 at the combo refill) does, which asks
+-- the DRINKER, whoever that is:
+--   1. the drinker's state word +0x200 has bit 0x8000 (the engine's "enemies about" state, creature:in_combat()): the red line "Enemy is
+--      near!" (text 733536, 0x800B3160 in the message), the potion stays;
+--   2. the drinker's sector has no region (the sector's region byte is in none of the 32 region records: gear.data.regions:of_creature;
+--      ReBorn's calls 0x634970, 0x622E30, 0x425370): the red line of text 191308190 (0x8B67219E), the potion stays;
+--   3. else the message of the script command Teleporter opens the list for the hero the player controls (sub-command 6 when the game's
+--      kind word 0182CDC8 / ENG 0182EE48 is 1, else 5; gear.world.open_teleporter picks it) and the potion is used up right away: the
+--      cave sets the used-up flag when it sends the message (the potion handler's own `or` is nopped), so closing the list gives nothing back.
+-- ReBorn does not look at who the drinker is (a companion or a remote player's potion asks that creature's state but opens the controlled
+-- hero's list), nor does this.
 local TELEPORT_POTION = {[5141] = true, [5146] = true, [5172] = true}
-local COMBAT_RADIUS = 1400      -- world units around the hero in which a living enemy means combat
+local TEXT_ENEMY_NEAR, TEXT_NO_REGION = 733536, 191308190
+local RED = 0xFFFF0000
 
-local function in_combat(hero)
-    local x, y, layer = hero:position()
-    if not x then return false end
-    for _, other in ipairs(gear.world.creatures_near(x, y, COMBAT_RADIUS, {layer = layer or 0})) do
-        if other.id ~= hero.id and not other:is_dead() and other:is_creature() and hero:is_enemy(other) then
-            return true
-        end
-    end
-    return false
+local function refuse(text_id)
+    local ok, err = gear.world.show_text(text_id, RED)
+    if not ok then print('ReBorn: no refusal line: ' .. tostring(err)) end
+    return 'keep'
 end
 
-local function refuse(text)
-    gear.toast.show('Potion of Teleportation', text)
-end
+-- Antidotes (ReBorn: "Small and medium antidote potions now completely remove poisoning, rather than just weaken it"). The potion handler
+-- sends the drinker effect 8 with the potion's percentage: 100 for the large antidote (5139), 50 for the medium (5144), 25 for the small
+-- (5170). ReBorn changes the two constants (0x32 at DE 005CB27B and 0x19 at DE 005CB611) to 0x64 = 100.
+local ANTIDOTE_POTION = {[5144] = true, [5170] = true}
+local ANTIDOTE_EFFECT, ANTIDOTE_PERCENT = 8, 100
 
 gear.on('item.use', function(e)
-    if not TELEPORT_POTION[e.type] then return nil end
-    local hero = gear.world.hero()
-    if not hero or hero.id ~= e.creature then return nil end
-    if in_combat(hero) then
-        refuse('Cannot be used in combat.')
-        return 'keep'
+    if TELEPORT_POTION[e.type] then
+        local drinker = gear.world.object(e.creature)
+        if not drinker then return nil end
+        if drinker:in_combat() then return refuse(TEXT_ENEMY_NEAR) end
+        if not gear.data.regions:of_creature(drinker) then return refuse(TEXT_NO_REGION) end
+        local ok, err = gear.world.open_teleporter()
+        if not ok then
+            print('ReBorn: portal list not opened: ' .. tostring(err))
+            return 'keep'
+        end
+        return 'consume'
+    elseif ANTIDOTE_POTION[e.type] then
+        local drinker = gear.world.object(e.creature)
+        if not drinker then return nil end
+        local ok, err = drinker:apply_effect(ANTIDOTE_EFFECT, ANTIDOTE_PERCENT)
+        if not ok then
+            print('ReBorn: antidote not applied: ' .. tostring(err))
+            return nil
+        end
+        return 'consume'
     end
-    if not gear.data.regions:of_creature(hero) then
-        refuse('Cannot be used in territory that belongs to no region.')
-        return 'keep'
-    end
-    local ok, err = gear.world.open_teleporter(5)
-    if not ok then
-        print('ReBorn: portal list not opened: ' .. tostring(err))
-        return 'keep'
-    end
-    return 'consume'
+    return nil
 end)
 
 gear.on('load', apply_abilities)
