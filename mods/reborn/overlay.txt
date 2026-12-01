@@ -43,6 +43,7 @@ bin\type_npc_vampirelady\funkcode.bin = patch:patches\scripts\type_npc_funkcode.
 bin\type_npc_vampirelady\startcode.bin = patch:patches\scripts\startcode.lua
 bin\type_npc_zwerg\funkcode.bin = patch:patches\scripts\type_npc_funkcode.lua
 bin\type_npc_zwerg\startcode.bin = patch:patches\scripts\startcode.lua
+pak\creature.pak = patch:patches\pak\creature.lua
 pak\items.pak = patch:patches\pak\items.lua
 pak\weapon.pak = patch:patches\pak\weapon.lua
 scripts\de\global.res = patch:patches\texts\de.lua

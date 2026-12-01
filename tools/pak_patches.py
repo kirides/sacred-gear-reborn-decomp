@@ -4,10 +4,10 @@
   python tools/pak_patches.py --reborn "<ReBorn folder>" --gog "<English GOG folder>" --out mods/reborn
 
 `PAK/SRwpon.pak` (the game's `pak/weapon.pak`) holds the item records: stats, bonuses, the 123 combat art runes' socket bonuses,
-potions, the blacksmith's smith actions. `PAK/SRitm.pak` (`pak/items.pak`) is the item graphics list. Both files have the size of the
+potions, the blacksmith's smith actions. `PAK/SRitm.pak` (`pak/items.pak`) is the item graphics list. All files have the size of the
 game's own, so the patch is the list of changed byte runs (the format `tools/make_patches.py` writes for the other files, applied by
-Gear's file overlay); each patch is applied again in memory and must give ReBorn's file. The creature, model and texture PAKs are
-not served.
+Gear's file overlay); each patch is applied again in memory and must give ReBorn's file. `PAK/SRcreate.pak` (`pak/creature.pak`) holds the creature records. The model PAK (8.5 MB of changes in 665000 runs) and the
+textures are not served.
 """
 import argparse
 import os
@@ -20,6 +20,7 @@ BS = chr(92)
 # game path (as the overlay writes it), ReBorn's name, patch file
 PAKS = [
     ('pak' + BS + 'weapon.pak', 'SRwpon.pak', 'patches/pak/weapon.lua', 'Item records (weapon.pak): stats, bonuses, runes, potions, smith actions.'),
+    ('pak' + BS + 'creature.pak', 'SRcreate.pak', 'patches/pak/creature.lua', 'Creature records (creature.pak).'),
     ('pak' + BS + 'items.pak', 'SRitm.pak', 'patches/pak/items.lua', 'Item graphics list (items.pak).'),
 ]
 

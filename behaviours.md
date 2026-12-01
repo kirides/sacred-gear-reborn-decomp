@@ -355,9 +355,9 @@ Changelist: "Reworked over 260 items", "Reworked the bonuses of all Combat Art r
 
 - **Where the data is.** Not in the exe tables and not in `balance.bin`: the item records are `WPN` data in ReBorn's `PAK/SRwpon.pak` (the game's
   `pak/weapon.pak`, same size 1572582, 5557 changed byte runs / 6887 bytes: item stats, the sockets' rune and smith-action bonuses, potions). ReBorn's
-  `PAK/SRitm.pak` (the game's `pak/items.pak`) differs from the game's file by one byte (0x10FB2E). `SRcreate.pak` (the creature records, 7937 bytes) and
-  `SRmdls.pak` (models) differ too; they are **not** served (creatures are a separate topic from the items).
-- **Served** by `tools/pak_patches.py`: two byte-run patches (`patches/pak/weapon.lua`, `patches/pak/items.lua`, rules `pak\weapon.pak` and `pak\items.pak` in
+  `PAK/SRitm.pak` (the game's `pak/items.pak`) differs from the game's file by one byte (0x10FB2E). `SRcreate.pak` (the creature records, `pak/creature.pak`, 1763 runs / 5163 bytes)
+  is served the same way. `SRmdls.pak` (models: 8.5 MB changed in 665000 runs) and the `SUI_UW_OPTION*.tga` HD UI textures are **not** served (too big for a readable patch; the UI is SacredBild's).
+- **Served** by `tools/pak_patches.py`: three byte-run patches (`patches/pak/weapon.lua`, `patches/pak/items.lua`, rules `pak\weapon.pak`, `pak\creature.pak` and `pak\items.pak` in
   `overlay.txt`), made against the English GOG files and rebuilt in memory to ReBorn's file before they are written. In the game the overlay builds them at the
   first open (`SacredGear.log`: `patched pak\weapon.pak (1572582 -> 1572582 bytes)`), `tools/verify_cache.py` compares the built `cache/pak/*.pak` with ReBorn's
   files (identical), and the self test checks that the game read `weapon.pak` through the overlay.
