@@ -8,6 +8,7 @@
   1. tools/reborn_port.py writes ReBorn's full data files and the rules (out-test/fullmod),
   2. tools/gen_constants.py writes the constant tables (CREATURE, ITEM, OPCODE) from the game's data, then
      tools/make_patches.py turns the files into readable patches against the GOG files (mods/reborn/patches, overlay.txt),
+     tools/pak_patches.py adds the item PAKs (patches/pak, rules in overlay.txt; make_patches.py clears patches/ first, so it runs after it),
   3. tools/changelog_from_docx.py (when the documents are given) writes changes.json.
 The Lua of the mod (main.lua, mod.lua) and abilities_edits.json are not touched by this script.
 """
@@ -42,6 +43,7 @@ def main():
     run([os.path.join(HERE, 'gen_constants.py'), '--gog', a.gog, '--out', os.path.join(a.out, 'constants'),
          '--balance', os.path.join(full, 'data', 'SRB', 'balance.bin')])
     run([os.path.join(HERE, 'make_patches.py'), '--full', full, '--gog', a.gog, '--out', a.out] + sum([['--extra', e] for e in a.extra], []))
+    run([os.path.join(HERE, 'pak_patches.py'), '--reborn', a.reborn, '--gog', a.gog, '--out', a.out])
     if a.total and a.versions:
         run([os.path.join(HERE, 'changelog_from_docx.py'), '--total', a.total, '--versions', a.versions, '--out', os.path.join(a.out, 'changes.json')])
 

@@ -348,6 +348,24 @@ Changelist: "Added mentor potions to the merchant's assortment (as it was in ear
 - **Re-created** by the event `potion.pick` (a hook on the picker: `mode`, `flag`, `tier`, the caller's return address and its name; a handler answers with an item type)
   and the handler in `main.lua`, which answers only for the site `merchant.first` and draws like the engine's code with `flag = 0` from ReBorn's table.
 
+## B19 Item records: rune sockets, blacksmith bonuses, potions (`pak/weapon.pak`)
+
+Changelist: "Reworked over 260 items", "Reworked the bonuses of all Combat Art runes (123 runes)", "Reworked blacksmith bonuses from Forging skill",
+"Potion names are now highlighted ...", the Glyph of Life in the merchant's assortment.
+
+- **Where the data is.** Not in the exe tables and not in `balance.bin`: the item records are `WPN` data in ReBorn's `PAK/SRwpon.pak` (the game's
+  `pak/weapon.pak`, same size 1572582, 5557 changed byte runs / 6887 bytes: item stats, the sockets' rune and smith-action bonuses, potions). ReBorn's
+  `PAK/SRitm.pak` (the game's `pak/items.pak`) differs from the game's file by one byte (0x10FB2E). `SRcreate.pak` (the creature records, 7937 bytes) and
+  `SRmdls.pak` (models) differ too; they are **not** served (creatures are a separate topic from the items).
+- **Served** by `tools/pak_patches.py`: two byte-run patches (`patches/pak/weapon.lua`, `patches/pak/items.lua`, rules `pak\weapon.pak` and `pak\items.pak` in
+  `overlay.txt`), made against the English GOG files and rebuilt in memory to ReBorn's file before they are written. In the game the overlay builds them at the
+  first open (`SacredGear.log`: `patched pak\weapon.pak (1572582 -> 1572582 bytes)`), `tools/verify_cache.py` compares the built `cache/pak/*.pak` with ReBorn's
+  files (identical), and the self test checks that the game read `weapon.pak` through the overlay.
+- **Until this change** the mod served ReBorn's balance, sets, scripts and texts but the vanilla item records, so runes, blacksmith bonuses and every reworked
+  item had the original game's values next to ReBorn's texts and bonus-roller constants (B14).
+- **Not changed here:** the combo master's page (gold instead of runes, above) and the potion behaviours (B17, B18, `item.use`) were already re-created and
+  need no item data.
+
 ## Proposed named hooks (one list, to confirm before any is implemented)
 
 | Hook / API | What it carries | Behaviours |

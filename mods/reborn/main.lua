@@ -510,6 +510,11 @@ gear.task(function()
     check('balance.bin resolves into the mod', path:lower():gsub('\\', '/'):find('mods/reborn/cache/bin/balance.bin', 1, true) ~= nil, path)
     local served = gear.files.served('bin/balance.bin')
     check('the game read balance.bin from the mod', served > 0, served)
+    -- the item records (rune and blacksmith bonuses, potions): the game opened ReBorn's weapon.pak through the overlay
+    local pak = gear.files.resolve('pak/weapon.pak')
+    check('weapon.pak resolves into the mod', pak:lower():gsub('\\', '/'):find('mods/reborn/cache/pak/weapon.pak', 1, true) ~= nil, pak)
+    local pak_served = gear.files.served('pak/weapon.pak')
+    check('the game read weapon.pak from the mod', pak_served > 0, pak_served)
 
     -- the text overlay: ids whose text ReBorn's SRglbl.res adds or changes (text_checks.json, made by tools/text_checks.py
     -- from two runs of tools/textdump; the text depends on the language, so only for the language it was made in)
