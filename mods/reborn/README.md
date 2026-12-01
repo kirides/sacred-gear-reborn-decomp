@@ -1,5 +1,8 @@
 # Sacred ReBorn for Sacred Gear
 
+<a href="https://kirides.github.io/sacred-bild/add-to-mod-manager.html?index=https%3A%2F%2Fraw.githubusercontent.com%2Fkirides%2Fsacred-gear-reborn-decomp%2Fmain%2Fmod-index.json"><img src="https://img.shields.io/badge/Gear_Mod_Manager-Add_this_source-2e7d32?style=for-the-badge" alt="Add to Gear Mod Manager" align="middle"></a>
+Have the [Gear Mod Manager](https://github.com/kirides/sacred-mod-manager)? Press the button to add this repository's index as a source (it asks first), then install **Sacred ReBorn HD**.
+
 **Sacred ReBorn** is made by the **Sacred ReBorn Overlookers group**, a non-commercial mod group: a balance mod built
 around damage and resistance types, levelling a hero from 1 to 216 without item transfers, and an optional exe of its own
 so the original game and its characters stay untouched.
