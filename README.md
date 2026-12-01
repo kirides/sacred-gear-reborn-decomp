@@ -31,10 +31,26 @@ Requires Python 3 with `capstone` and `pefile`.
 ## The mod
 
 `mods/reborn` is the generated Sacred Gear mod (see its README): `overlay.txt` (ReBorn's data files where the game opens the
-original ones; `data/` is made by `reborn_port.py --mod mods/reborn --data bin|all`, hard-linked from the ReBorn folder, not kept in git),
+original ones; the PAKs and all data files are patches of the player's own files),
 `abilities_edits.json` (ReBorn's values of the exe's ability tables, `tools/abilities.py`) and `main.lua`. Self test on the English GOG exe:
 `Sacred.exe -gear-auto -gear-load=1 -gear-mods=reborn`.
 
 The mod's data is all readable Lua: word tables, text tables, and edits of the compiled scripts by function and instruction (the sector spawn tables);
 `DefPos.bin` needs no patch at all. The mod needs a Sacred Gear with `patch:` rules and `kind = 'script'` (branch `reborn-mod` of sacred-bild for now).
 File formats, what came from where and the checks: [docs/file-formats.md](docs/file-formats.md).
+
+## Mod index, versions and releases
+
+The repository is a Gear Mod Manager source: `mod-index.json` (schema 1) lists the mod `reborn`, and the download is the `mods.zip` of the latest release
+(`releases/latest/download/mods.zip`). The tools are the ones of [sacred-gear-mods](https://github.com/kirides/sacred-gear-mods), set to the `mods/` folder:
+
+- `tools/make_mod_index.py` writes `mod-index.json` from `mods/reborn/mod.lua` (`--check` in CI); the hand-written `tags` stay.
+- Release notes: one file per version, `mods/reborn/changelog/vX.Y.Z.md` (starts with `## vX.Y.Z (date)`, short player-facing bullets);
+  `tools/make_changelog.py` writes `changelog/history.md` from them (`--check` in CI), the manager shows what is new from it.
+- `tools/bump_versions.py` raises `version` in `mod.lua` from the git history (any change of the mod: patch, a `feat(reborn)` commit: minor, `break(reborn)`: major;
+  `--write` edits, `--commit` commits and refreshes the index). Run it by hand on main; nothing bumps on its own. After a bump add the
+  `changelog/v<new>.md` file and run the two generators.
+- `.github/workflows/release.yml`: a push to main that changes `mods/` builds `mods.zip` (without `data/`, `cache/`, `save/` and the changelist documents) and
+  publishes the release `YYYY-MM-DD HHmm sha7`, its body made by `tools/release_notes.py` from the changelog files added since the previous release.
+- Everything ships in the zip, nothing is set up by the player: ReBorn's item, creature and model PAKs are byte-run patches (`patches/pak/*.lua`, made by `tools/pak_patches.py`;
+  the model patch is 13 MB because ReBorn changes 8.5 MB of `models.pak`) that Gear applies to the player's own files the first time the game starts.

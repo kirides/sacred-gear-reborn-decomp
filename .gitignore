@@ -1,4 +1,4 @@
 out-test/
 __pycache__/
 mods/reborn/cache/
-mods/reborn/data/
+mods/reborn/*.docx
