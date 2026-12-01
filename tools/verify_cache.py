@@ -40,6 +40,17 @@ def main():
             else:
                 missing += 1
                 print('not built yet or not covered:', rel)
+    # the item PAKs (tools/pak_patches.py): ReBorn's PAK folder is beside its SRB folder
+    for cache_name, theirs_name in (('weapon.pak', 'SRwpon.pak'), ('items.pak', 'SRitm.pak')):
+        theirs = os.path.join(os.path.dirname(os.path.abspath(a.reborn)), 'PAK', theirs_name)
+        cache = os.path.join(a.mod, 'cache', 'pak', cache_name)
+        if not (os.path.exists(theirs) and os.path.exists(cache)):
+            print('not built yet or not covered: PAK/%s' % theirs_name)
+        elif open(theirs, 'rb').read() == open(cache, 'rb').read():
+            same += 1
+        else:
+            bad += 1
+            print('DIFFERENT: PAK/%s' % theirs_name)
     print('%d files built by Gear are identical to ReBorn, %d differ, %d are the game\'s own, %d not built or not covered' % (same, bad, untouched, missing))
     return 1 if bad else 0
 
