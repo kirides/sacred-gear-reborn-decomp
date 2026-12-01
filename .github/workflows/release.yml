@@ -1,0 +1,118 @@
+name: Build and release the mod
+
+# A push to main that changes something under mods/ builds mods.zip and publishes it as a GitHub release named
+# "YYYY-MM-DD HHmm GIT_SHA" (UTC). Git tags cannot contain spaces, so the tag is "YYYY-MM-DD-HHmm-GIT_SHA".
+# The zip holds a ready-to-use `mods` folder: extract it into the game folder (next to Sacred.exe).
+# A manual run (workflow_dispatch) on main publishes the same way; pull requests and manual runs of other branches build the zip as a workflow artifact only.
+# ReBorn's own models and HD textures (mods/reborn/data, made by tools/pak_patches.py from the user's ReBorn install) are not in git and not in the zip.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'mods/**'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package:
+    permissions:
+      contents: write   # only used to publish the release on main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the release notes diff against the previous release's commit
+
+      - name: Check every mod has a manifest
+        shell: bash
+        run: |
+          set -e
+          for d in mods/*/; do
+            [ -f "${d}mod.lua" ] || { echo "::error::${d} has no mod.lua"; exit 1; }
+            [ -f "${d}main.lua" ] || { echo "::error::${d} has no main.lua"; exit 1; }
+          done
+
+      - name: Check mod-index.json is valid and up to date
+        shell: bash
+        run: |
+          set -e
+          jq empty mod-index.json || { echo "::error::mod-index.json is not valid JSON"; exit 1; }
+          [ "$(jq -r '.schema' mod-index.json)" = "1" ] || { echo "::error::schema must be 1"; exit 1; }
+          python3 tools/make_mod_index.py --check
+
+      - name: Check the changelog histories are up to date
+        shell: bash
+        run: python3 tools/make_changelog.py --check
+
+      - name: Assemble the mods folder
+        shell: bash
+        run: |
+          set -e
+          rm -rf dist && mkdir -p dist/mods
+          for d in mods/*/; do
+            name=$(basename "$d")
+            mkdir -p "dist/mods/$name"
+            cp -r "$d". "dist/mods/$name/"
+            # Not shipped: ReBorn's own files (data), what the game builds (cache, save) and the changelist documents (changes.json has their content).
+            rm -rf "dist/mods/$name/data" "dist/mods/$name/cache" "dist/mods/$name/save" "dist/mods/$name/tests" "dist/mods/$name/tools"
+            find "dist/mods/$name" -name '*.docx' -delete
+          done
+          cat > dist/README.txt <<'TXT'
+          Sacred ReBorn HD for Sacred Gear
+          ================================
+          Extract this zip into the Sacred game folder (the one with Sacred.exe), so that the `mods` folder
+          lands next to it. Needs SacredBild + Sacred Gear: https://github.com/kirides/sacred-bild
+          Start the game and press F11 to switch the mod on or off.
+          Sacred ReBorn is made by the Sacred ReBorn Overlookers group; this is a re-creation for Sacred Gear.
+          Docs: https://github.com/kirides/sacred-gear-reborn-decomp
+          TXT
+          sed -i 's/^          //' dist/README.txt
+          ls dist/mods
+
+      - name: Create the zip
+        shell: bash
+        run: |
+          set -e
+          sha="${GITHUB_SHA::7}"
+          echo "RELEASE_NAME=$(date -u +'%Y-%m-%d %H%M') $sha" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$(date -u +'%Y-%m-%d-%H%M')-$sha" >> "$GITHUB_ENV"
+          (cd dist && zip -qr "../mods.zip" mods README.txt)
+          unzip -l mods.zip | tail -5
+
+      - name: Upload the zip as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mods
+          path: mods.zip
+
+      # The release body: the mod's changelog files added since the previous release; GitHub adds its "Full Changelog" link below.
+      - name: Collect the release notes
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          since=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.draft == false)][0].target_commitish // empty')
+          : > release-notes.md
+          if [ -n "$since" ] && git cat-file -e "${since}^{commit}" 2>/dev/null; then
+            python3 tools/release_notes.py --since "$since" --until "$GITHUB_SHA" --out release-notes.md
+          else
+            echo "No previous release commit found ('$since'); the body is the generated notes only."
+          fi
+          cat release-notes.md
+
+      - name: Publish the release
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_NAME }}
+          target_commitish: ${{ github.sha }}
+          files: mods.zip
+          body_path: release-notes.md
+          generate_release_notes: true
+          make_latest: true

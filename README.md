@@ -38,3 +38,18 @@ original ones; `data/` is made by `reborn_port.py --mod mods/reborn --data bin|a
 The mod's data is all readable Lua: word tables, text tables, and edits of the compiled scripts by function and instruction (the sector spawn tables);
 `DefPos.bin` needs no patch at all. The mod needs a Sacred Gear with `patch:` rules and `kind = 'script'` (branch `reborn-mod` of sacred-bild for now).
 File formats, what came from where and the checks: [docs/file-formats.md](docs/file-formats.md).
+
+## Mod index, versions and releases
+
+The repository is a Gear Mod Manager source: `mod-index.json` (schema 1) lists the mod `reborn`, and the download is the `mods.zip` of the latest release
+(`releases/latest/download/mods.zip`). The tools are the ones of [sacred-gear-mods](https://github.com/kirides/sacred-gear-mods), set to the `mods/` folder:
+
+- `tools/make_mod_index.py` writes `mod-index.json` from `mods/reborn/mod.lua` (`--check` in CI); the hand-written `tags` stay.
+- Release notes: one file per version, `mods/reborn/changelog/vX.Y.Z.md` (starts with `## vX.Y.Z (date)`, short player-facing bullets);
+  `tools/make_changelog.py` writes `changelog/history.md` from them (`--check` in CI), the manager shows what is new from it.
+- `tools/bump_versions.py` raises `version` in `mod.lua` from the git history (any change of the mod: patch, a `feat(reborn)` commit: minor, `break(reborn)`: major;
+  `--write` edits, `--commit` commits and refreshes the index). Run it by hand on main; nothing bumps on its own. After a bump add the
+  `changelog/v<new>.md` file and run the two generators.
+- `.github/workflows/release.yml`: a push to main that changes `mods/` builds `mods.zip` (without `data/`, `cache/`, `save/` and the changelist documents) and
+  publishes the release `YYYY-MM-DD HHmm sha7`, its body made by `tools/release_notes.py` from the changelog files added since the previous release.
+- ReBorn's own models and HD textures are not in git or in the zip: run `tools/pak_patches.py` against the ReBorn folder to link them into `mods/reborn/data`.
