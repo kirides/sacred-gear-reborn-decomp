@@ -22,7 +22,7 @@
       ],
       "changelog": "mods/reborn/changelog/history.md",
       "requires": [
-        "sacred-gear>=0.21.0"
+        "sacred-gear>=0.22.0"
       ]
     }
   ]

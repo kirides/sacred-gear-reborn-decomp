@@ -53,4 +53,4 @@ The repository is a Gear Mod Manager source: `mod-index.json` (schema 1) lists t
 - `.github/workflows/release.yml`: a push to main that changes `mods/` builds `mods.zip` (without `data/`, `cache/`, `save/` and the changelist documents) and
   publishes the release `YYYY-MM-DD HHmm sha7`, its body made by `tools/release_notes.py` from the changelog files added since the previous release.
 - Everything ships in the zip, nothing is set up by the player: ReBorn's item, creature and model PAKs are byte-run patches (`patches/pak/*.lua`, made by `tools/pak_patches.py`;
-  the model patch is 20 MB because ReBorn changes 8.5 MB of `models.pak`) that Gear applies to the player's own files the first time the game starts.
+  the model patch is 13 MB because ReBorn changes 8.5 MB of `models.pak`) that Gear applies to the player's own files the first time the game starts.

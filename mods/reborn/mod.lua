@@ -5,7 +5,7 @@ return {
     version = '0.1.0',
     author = 'Re-creation for Sacred Gear; ReBorn by the Sacred ReBorn Overlookers group',
     description = "Sacred ReBorn HD 4.6 on the plain game: the Overlookers' balance around damage and resistance types (new numbers for heroes, skills, items, bosses and enemies, level 1 to 216 in about 30 hours), their fixes and the quick cast. Open the mod's page here and press Changes to read what it changes.",
-    requires = {'sacred-gear>=0.21.0'},   -- the file overlay with patch rules, the potion, kill, master and bonus events, the combo master crash fix
+    requires = {'sacred-gear>=0.22.0'},   -- the file overlay with patch rules and run-length ops (the model patch), the potion, kill, master and bonus events, the combo master crash fix
     -- gear.auto: only when the game runs with -gear-auto (the self test below).
     automation = true,
     config = {

@@ -36,7 +36,7 @@ All of them are readable:
 - `constants/*.lua` (`CREATURE`, `ITEM`, `OPCODE`, made by `tools/gen_constants.py` from the game's data) are the names the patches use; Gear reads them when it
   applies a patch; `meta/constants.lua` is for the editor (LuaLS);
 - `pak/weapon.pak`, `pak/items.pak` (`patches/pak/*.lua`, byte runs, made by `tools/pak_patches.py`): ReBorn's item records (stats, rune and blacksmith bonuses,
-  potions), its creature records (`pak/creature.pak`), its models (`pak/models.pak`, a 20 MB patch) and its one-byte change of the item graphics list;
+  potions), its creature records (`pak/creature.pak`), its models (`pak/models.pak`, a 13 MB patch) and its one-byte change of the item graphics list;
 - `DefPos.bin`: nothing. ReBorn's files hold the game's positions; the game derives the rest itself (`docs/file-formats.md`).
 
 Format notes, sources and checks: `docs/file-formats.md`.
