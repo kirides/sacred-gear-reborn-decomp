@@ -4,7 +4,7 @@ name: Build and release the mod
 # "YYYY-MM-DD HHmm GIT_SHA" (UTC). Git tags cannot contain spaces, so the tag is "YYYY-MM-DD-HHmm-GIT_SHA".
 # The zip holds a ready-to-use `mods` folder: extract it into the game folder (next to Sacred.exe).
 # A manual run (workflow_dispatch) on main publishes the same way; pull requests and manual runs of other branches build the zip as a workflow artifact only.
-# ReBorn's own models and HD textures (mods/reborn/data, made by tools/pak_patches.py from the user's ReBorn install) are not in git and not in the zip.
+# Players set nothing up: ReBorn's item, creature and model PAKs are patches (mods/reborn/patches/pak) of the player's own game files.
 
 on:
   push:
@@ -56,8 +56,8 @@ jobs:
             name=$(basename "$d")
             mkdir -p "dist/mods/$name"
             cp -r "$d". "dist/mods/$name/"
-            # Not shipped: ReBorn's own files (data), what the game builds (cache, save) and the changelist documents (changes.json has their content).
-            rm -rf "dist/mods/$name/data" "dist/mods/$name/cache" "dist/mods/$name/save" "dist/mods/$name/tests" "dist/mods/$name/tools"
+            # Not shipped: what the game builds (cache, save) and the changelist documents (changes.json has their content).
+            rm -rf "dist/mods/$name/cache" "dist/mods/$name/save" "dist/mods/$name/tests" "dist/mods/$name/tools"
             find "dist/mods/$name" -name '*.docx' -delete
           done
           cat > dist/README.txt <<'TXT'

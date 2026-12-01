@@ -31,7 +31,7 @@ Requires Python 3 with `capstone` and `pefile`.
 ## The mod
 
 `mods/reborn` is the generated Sacred Gear mod (see its README): `overlay.txt` (ReBorn's data files where the game opens the
-original ones; `data/` is made by `reborn_port.py --mod mods/reborn --data bin|all`, hard-linked from the ReBorn folder, not kept in git),
+original ones; the PAKs and all data files are patches of the player's own files),
 `abilities_edits.json` (ReBorn's values of the exe's ability tables, `tools/abilities.py`) and `main.lua`. Self test on the English GOG exe:
 `Sacred.exe -gear-auto -gear-load=1 -gear-mods=reborn`.
 
@@ -52,4 +52,5 @@ The repository is a Gear Mod Manager source: `mod-index.json` (schema 1) lists t
   `changelog/v<new>.md` file and run the two generators.
 - `.github/workflows/release.yml`: a push to main that changes `mods/` builds `mods.zip` (without `data/`, `cache/`, `save/` and the changelist documents) and
   publishes the release `YYYY-MM-DD HHmm sha7`, its body made by `tools/release_notes.py` from the changelog files added since the previous release.
-- ReBorn's own models and HD textures are not in git or in the zip: run `tools/pak_patches.py` against the ReBorn folder to link them into `mods/reborn/data`.
+- Everything ships in the zip, nothing is set up by the player: ReBorn's item, creature and model PAKs are byte-run patches (`patches/pak/*.lua`, made by `tools/pak_patches.py`;
+  the model patch is 20 MB because ReBorn changes 8.5 MB of `models.pak`) that Gear applies to the player's own files the first time the game starts.
