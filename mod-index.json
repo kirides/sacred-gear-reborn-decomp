@@ -5,16 +5,16 @@
   "description": "Sacred ReBorn HD 4.6 re-created as a mod for Sacred Gear on the plain game: extract the zip into the game folder, nothing else to set up. ReBorn is made by the Sacred ReBorn Overlookers group.",
   "homepage": "https://github.com/kirides/sacred-gear-reborn-decomp",
   "download": {
-    "url": "https://github.com/kirides/sacred-gear-reborn-decomp/releases/download/2026-12-02-1734-e214efa/mods.zip",
-    "version": "2026-12-02-1734-e214efa",
-    "sha256": "4f9942b131d2c954c31c283d60fbf7a6e11f56894b19f1dc31fbd8bb43dd356d"
+    "url": "https://github.com/kirides/sacred-gear-reborn-decomp/releases/download/2026-12-02-2223-ef49c35/mods.zip",
+    "version": "2026-12-02-2223-ef49c35",
+    "sha256": "27aecd2dd498a2feb6602cb866f6d5e76ff7fad5db2bb5cfc87cbb027c22380c"
   },
   "mods": [
     {
       "id": "reborn",
       "path": "mods/reborn",
       "name": "Sacred ReBorn HD",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "Re-creation for Sacred Gear; ReBorn by the Sacred ReBorn Overlookers group",
       "description": "Sacred ReBorn HD 4.6 on the plain game: the Overlookers' balance around damage and resistance types (new numbers for heroes, skills, items, bosses and enemies, level 1 to 216 in about 30 hours), their fixes and the quick cast. Open the mod's page here and press Changes to read what it changes.",
       "tags": [
@@ -26,6 +26,18 @@
         "sacred-gear>=0.22.0"
       ],
       "versions": [
+        {
+          "version": "0.1.1",
+          "download": {
+            "url": "https://github.com/kirides/sacred-gear-reborn-decomp/releases/download/2026-12-02-1734-e214efa/mods.zip",
+            "version": "2026-12-02-1734-e214efa",
+            "sha256": "4f9942b131d2c954c31c283d60fbf7a6e11f56894b19f1dc31fbd8bb43dd356d"
+          },
+          "path": "mods/reborn",
+          "requires": [
+            "sacred-gear>=0.22.0"
+          ]
+        },
         {
           "version": "0.1.0",
           "download": {
