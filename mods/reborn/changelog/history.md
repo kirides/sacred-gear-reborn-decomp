@@ -1,3 +1,7 @@
+## v0.1.1 (2026-12-02)
+
+- Fixed: the mod did not load and said it needs "sacred-gear>=0.22.0", even with the latest Sacred Gear.
+
 ## v0.1.0 (2026-12-01)
 
 - New: Sacred ReBorn HD 4.6 as a Sacred Gear mod on the plain game: ReBorn's balance (heroes, skills, items, enemies), sets, scripts and texts, its ability values, combat rules and quick cast.
