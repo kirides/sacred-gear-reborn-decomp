@@ -5,8 +5,9 @@
   "description": "Sacred ReBorn HD 4.6 re-created as a mod for Sacred Gear on the plain game: extract the zip into the game folder, nothing else to set up. ReBorn is made by the Sacred ReBorn Overlookers group.",
   "homepage": "https://github.com/kirides/sacred-gear-reborn-decomp",
   "download": {
-    "url": "https://github.com/kirides/sacred-gear-reborn-decomp/releases/latest/download/mods.zip",
-    "version": "latest"
+    "url": "https://github.com/kirides/sacred-gear-reborn-decomp/releases/download/2026-12-01-1758-922d756/mods.zip",
+    "version": "2026-12-01-1758-922d756",
+    "sha256": "5f3fb70e0c665224e42246b9f4bc470010b54b249ab12d2b1ce3274e9c87f242"
   },
   "mods": [
     {
