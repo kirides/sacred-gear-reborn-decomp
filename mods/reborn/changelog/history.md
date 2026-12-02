@@ -1,3 +1,7 @@
+## v0.1.2 (2026-12-02)
+
+- Fixed: the Glyph of Life can be put into a socket (needs Sacred Gear 0.23.0 or newer).
+
 ## v0.1.1 (2026-12-02)
 
 - Fixed: the mod did not load and said it needs "sacred-gear>=0.22.0", even with the latest Sacred Gear.

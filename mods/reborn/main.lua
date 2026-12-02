@@ -284,13 +284,24 @@ gear.on('kill.recorded', function()
     end
 end)
 
+-- Glyph of Life (item type 5620): ReBorn turns this unused rune into a socket item that is no rune (its items.pak category 28 -> 21, served by the
+-- overlay) and puts it into the exe's list of socket item types where the dragon's orb 6075 was (`cmp eax, 0x17BB` -> `0x15F4` at ENG 004287C6 and 004411BB).
+-- Without the list entry it goes into no socket. Needs Sacred Gear 0.23.0; Gear undoes it when the mod is switched off.
+local GLYPH_OF_LIFE, DRAGONS_ORB = 5620, 6075
+if gear.inv.replace_socketable then
+    local ok, err = gear.inv.replace_socketable(DRAGONS_ORB, GLYPH_OF_LIFE)
+    if not ok then print('the Glyph of Life cannot be socketed: ' .. tostring(err)) end
+else
+    print('the Glyph of Life cannot be socketed: it needs Sacred Gear 0.23.0 or newer')
+end
+
 -- potion.pick (the cave at DE 01ADBC80 and one patched call, DE 006DB3F6 = ENG 006DB676): "Added mentor potions to the merchant's assortment".
 -- The engine's potion picker ENG 0043B1A0 (mode, flag, tier) gives 60% the healing potion (tier 5), else a random tier; the callers pass flag 1, which keeps
 -- the tiers 0 and 1 (mentor potions) out: 2 .. 4 (Hell's blood, antidote, concentration). ReBorn copies the picker into its appended code with its own table
 -- and calls the copy from ONE place, the first stock of a merchant (the merchant window shows a merchant it did not show last: the stock of potions it sells,
 -- merchants with the category 9), with flag 0: now the tiers 0 .. 4 are drawn evenly in those 40%, so the mentor potions (tier 1) are in. Every other caller
 -- (the merchant's later visits and refreshes, the creatures' potion drops, the loot) keeps the engine's picker and its table. ReBorn's table differs from
--- the engine's in row 0 only: the item type 5620 for all three sizes where the engine has the mentor potions (which row 1 keeps).
+-- the engine's in row 0 only: the item type 5620 (the Glyph of Life) for all three sizes where the engine has the mentor potions (which row 1 keeps).
 -- Rows = tiers 0 .. 5; columns = small, medium, large (the engine's table: ENG 009499B4, 3 item types per row).
 local POTION_TIERS = {
     [0] = {5620, 5620, 5620},       -- the engine: the mentor potions 5169 / 5143 / 5138

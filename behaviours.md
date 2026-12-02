@@ -292,7 +292,7 @@ See B11: `gear.on('damage', function(hit) -> damage)`, ENG `0x56DAAB`.
 |---|---|---|---|
 | `0x4D324D` (`FUN_004D31C0`) | `rand & 0x2F` + 5 | `rand & 0x1A` + 0x1A | a random roll: range 5..52 -> 26..52 |
 | `0x5CACFB`..`0x5CB6A1` (`FUN_005CA9E0`) | 0x32, 0x19 | 0x64, 0x64 | two percent values 50 and 25 become 100; `or eax, 0x8000000` removed |
-| `0x428780`, `0x440D00` | `cmp eax, 0x17BB` | `0x15F4` | an id limit 6075 -> 5620 |
+| `0x428780`, `0x440D00` | `cmp eax, 0x17BB` | `0x15F4` | the list of socket item types: the Glyph of Life 5620 replaces the dragon's orb 6075 (`gear.inv.replace_socketable`) |
 | `0x51D150`, `0x52E460` | 0x40 | 0x44 | a constant 64 -> 68 (same value at two places) |
 | `0x5E0710` | `[ebp+0x120C] = 5` | 0xC | a count |
 | `0x51DA04` (`FUN_0051D840`) | `jge` | `je` | a condition |
@@ -343,7 +343,7 @@ Changelist: "Added mentor potions to the merchant's assortment (as it was in ear
   **one** of the three merchant call sites, the first of them (the merchant window shows a merchant that it did not show last: `push 1` -> `push 0` for `flag`, `call` -> the copy).
   The other two sites (the same merchant opened again; the window's refresh message) and all other callers (the drops, the loot, two merchant helpers) still call the engine's
   function and its table. So at the first stock of a merchant the 40% non-healing picks are drawn from the tiers 0 .. 4 evenly (8% each), the mentor potions are tier 1.
-  ReBorn's table is the engine's except row 0: the item type 5620 (a rune, "Verlorene Kampfkunst") three times where the engine has the mentor potions.
+  ReBorn's table is the engine's except row 0: the item type 5620 (the Glyph of Life; "Verlorene Kampfkunst", an unused rune, in the game's own data) three times where the engine has the mentor potions.
   No price changes (the price comes from the item record), no stock count change (the loop and its count are the engine's).
 - **Re-created** by the event `potion.pick` (a hook on the picker: `mode`, `flag`, `tier`, the caller's return address and its name; a handler answers with an item type)
   and the handler in `main.lua`, which answers only for the site `merchant.first` and draws like the engine's code with `flag = 0` from ReBorn's table.
