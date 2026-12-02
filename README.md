@@ -44,15 +44,16 @@ File formats, what came from where and the checks: [docs/file-formats.md](docs/f
 
 ## Mod index, versions and releases
 
-The repository is a Gear Mod Manager source: `mod-index.json` (schema 1) lists the mod `reborn`, and the download is the `mods.zip` of the latest release
-(`releases/latest/download/mods.zip`). The tools are the ones of [sacred-gear-mods](https://github.com/kirides/sacred-gear-mods), set to the `mods/` folder:
+The repository is a Gear Mod Manager source: `mod-index.json` (schema 1) lists the mod `reborn`. The release workflow writes it after publishing a release: the download is
+that tag's `mods.zip` with its sha256, and earlier versions stay listed under `versions`. The tools are the ones of
+[sacred-gear-mods](https://github.com/kirides/sacred-gear-mods), set to the `mods/` folder:
 
-- `tools/make_mod_index.py` writes `mod-index.json` from `mods/reborn/mod.lua` (`--check` in CI); the hand-written `tags` stay.
+- `tools/make_mod_index.py --out draft.json` shows what the next release would list; do not edit versions or addresses in `mod-index.json` by hand.
 - Release notes: one file per version, `mods/reborn/changelog/vX.Y.Z.md` (starts with `## vX.Y.Z (date)`, short player-facing bullets);
   `tools/make_changelog.py` writes `changelog/history.md` from them (`--check` in CI), the manager shows what is new from it.
 - `tools/bump_versions.py` raises `version` in `mod.lua` from the git history (any change of the mod: patch, a `feat(reborn)` commit: minor, `break(reborn)`: major;
-  `--write` edits, `--commit` commits and refreshes the index). Run it by hand on main; nothing bumps on its own. After a bump add the
-  `changelog/v<new>.md` file and run the two generators.
+  `--write` edits, `--commit` commits). Run it by hand on main; nothing bumps on its own. After a bump add the
+  `changelog/v<new>.md` file and run `tools/make_changelog.py`.
 - `.github/workflows/release.yml`: a push to main that changes `mods/` builds `mods.zip` (without `data/`, `cache/`, `save/` and the changelist documents) and
   publishes the release `YYYY-MM-DD HHmm sha7`, its body made by `tools/release_notes.py` from the changelog files added since the previous release.
 - Everything ships in the zip, nothing is set up by the player: ReBorn's item, creature and model PAKs are byte-run patches (`patches/pak/*.lua`, made by `tools/pak_patches.py`;

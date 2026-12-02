@@ -3,6 +3,7 @@ name: Build and release the mod
 # A push to main that changes something under mods/ builds mods.zip and publishes it as a GitHub release named
 # "YYYY-MM-DD HHmm GIT_SHA" (UTC). Git tags cannot contain spaces, so the tag is "YYYY-MM-DD-HHmm-GIT_SHA".
 # The zip holds a ready-to-use `mods` folder: extract it into the game folder (next to Sacred.exe).
+# After the release is published, mod-index.json on main is rewritten to point at exactly that release's asset; nothing else writes it.
 # A manual run (workflow_dispatch) on main publishes the same way; pull requests and manual runs of other branches build the zip as a workflow artifact only.
 # Players set nothing up: ReBorn's item, creature and model PAKs are patches (mods/reborn/patches/pak) of the player's own game files.
 
@@ -17,6 +18,9 @@ on:
 
 jobs:
   package:
+    # one publish-and-index at a time per branch
+    concurrency:
+      group: release-${{ github.ref }}
     permissions:
       contents: write   # only used to publish the release on main
     runs-on: ubuntu-latest
@@ -35,13 +39,15 @@ jobs:
             [ -f "${d}main.lua" ] || { echo "::error::${d} has no main.lua"; exit 1; }
           done
 
-      - name: Check mod-index.json is valid and up to date
+      # The committed index describes the last release; check what the next one would write.
+      - name: Check mod-index.json
         shell: bash
         run: |
           set -e
-          jq empty mod-index.json || { echo "::error::mod-index.json is not valid JSON"; exit 1; }
-          [ "$(jq -r '.schema' mod-index.json)" = "1" ] || { echo "::error::schema must be 1"; exit 1; }
-          python3 tools/make_mod_index.py --check
+          index="$RUNNER_TEMP/mod-index.json"
+          cp mod-index.json "$index"
+          python3 tools/make_mod_index.py --out "$index"
+          [ "$(jq -r '.schema' "$index")" = "1" ] || { echo "::error::schema must be 1"; exit 1; }
 
       - name: Check the changelog histories are up to date
         shell: bash
@@ -116,3 +122,26 @@ jobs:
           body_path: release-notes.md
           generate_release_notes: true
           make_latest: true
+
+      # Only now that mods.zip can be downloaded: the index on main, which the mod manager reads, moves to this release.
+      - name: Point mod-index.json at the release
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -e
+          cp mods.zip "$RUNNER_TEMP/mods.zip"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5; do
+            git fetch origin main
+            git checkout -q -f --detach origin/main
+            if ! git diff --quiet "$GITHUB_SHA" HEAD -- mods; then
+              echo "main has newer mods; their release writes the index."
+              exit 0
+            fi
+            python3 tools/make_mod_index.py --release-tag "$RELEASE_TAG" --release-sha "$(git rev-parse HEAD)" --zip "$RUNNER_TEMP/mods.zip"
+            git commit -m "chore: mod-index.json -> $RELEASE_TAG [skip ci]" -- mod-index.json
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "::error::could not push mod-index.json"
+          exit 1
