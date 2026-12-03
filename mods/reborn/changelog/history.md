@@ -1,3 +1,7 @@
+## v0.1.3 (2026-12-03)
+
+- Fixed: none of ReBorn's combat art and spell values were applied (damage, buff values, durations and regeneration times stayed those of the original game).
+
 ## v0.1.2 (2026-12-02)
 
 - Fixed: the Glyph of Life can be put into a socket (needs Sacred Gear 0.23.0 or newer).

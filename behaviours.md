@@ -51,7 +51,7 @@ arts** (`1000` Rundumschlag / "sweep", `1001` Harter Schlag, `1002` Attacke, `10
 | +0x54 | f32 | `effect_per_level` | proven (same) |
 | +0x58 | f32 | `effect2_base` | proven: second pair in `FUN_005bb010` |
 | +0x5C | f32 | `effect2_per_level` | proven |
-| +0x40, +0x44 | f32 | `unk_40`, `unk_44` | not decoded (floats, 5.0 / 3.0 / 6.0 -> 2.0..4.0) |
+| +0x40, +0x44 | f32 | `regen_base`, `regen_per_level` | Gear's names (regeneration time); the old names `unk_40`, `unk_44` are not accepted for these |
 | +0x60, +0x64, +0x68, +0x6C, +0x74 | u32 | `unk_60` ... | not decoded (`unk_60`: 1000 -> 250 in 16 records, looks like milliseconds) |
 
 ### T2 record (0x94 bytes)
@@ -66,14 +66,15 @@ arts** (`1000` Rundumschlag / "sweep", `1001` Harter Schlag, `1002` Attacke, `10
 | +0x46 / +0x48 | i16 | `value1_base`, `value1_per_level` | proven |
 | +0x4A / +0x4C | i16 | `value2_base`, `value2_per_level` | proven |
 | +0x4E / +0x50 | i16 | `value3_base`, `value3_per_level` | proven |
-| +0x3E, +0x40, +0x52 ..+0x90 | u16 | `unk_3e`, `unk_40`, `unk_52` ... | not decoded: progressions and flags (`unk_76` and `unk_82` are edited 42 and 36 times) |
+| +0x3E, +0x40 | u16 | `regen_base`, `regen_per_level` | Gear's names (regeneration time) |
+| +0x52 ..+0x90 | u16 | `unk_52` ... | not decoded: progressions and flags (`unk_76` and `unk_82` are edited 42 and 36 times) |
 
 ### What ReBorn changes
 
 `data/abilities_edits.json` is the generated per-id edit table (vanilla -> ReBorn per field, `tools/abilities.py`):
-- **T1:** 92 of 94 records, 367 field edits. By field: `unk_40` 88, `unk_44` 71, `effect_base` 70 (0.8 -> 1.45 / 2.4), `effect_per_level` 44
+- **T1:** 92 of 94 records, 367 field edits. By field: `regen_base` 88, `regen_per_level` 71, `effect_base` 70 (0.8 -> 1.45 / 2.4), `effect_per_level` 44
   (0.1 -> 0.05), `effect2_base` 30, `effect2_per_level` 28, `unk_60` 16 (1000 -> 250), `unk_64` 9, `target_mode` 2 (1 -> 3), a few others.
-- **T2:** 59 of 70 records, 414 field edits: `unk_3e` 55, `unk_40` 51, `unk_76` 42, `unk_82` 36, the `value0..3` pairs about 18 each, the rest in
+- **T2:** 59 of 70 records, 414 field edits: `regen_base` 55, `regen_per_level` 51, `unk_76` 42, `unk_82` 36, the `value0..3` pairs about 18 each, the rest in
   `unk_52 .. unk_90`.
 
 The Lua mod holds this table as data (`edits = {[1000] = {effect_base = 1.45, ...}}`); regenerating it after a new ReBorn release
