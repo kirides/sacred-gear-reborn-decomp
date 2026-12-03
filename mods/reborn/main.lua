@@ -43,7 +43,10 @@ local function apply_abilities()
     end
     local written, problems = gear.data.abilities:apply(edits)
     if not written then
-        return      -- the tables are not there yet: again next frame
+        if problems and problems[1] == 'the ability tables are not available' then return end   -- again next frame
+        applied.ok = true   -- Gear wrote nothing: an id or a field it does not know
+        print(('ReBorn: abilities NOT applied, %d problems: %s'):format(#(problems or {}), tostring(problems and problems[1])))
+        return
     end
     applied.ok, applied.count, applied.edits, applied.samples = true, written, count, samples
     print(('ReBorn: %d ability fields written (%d in the table)'):format(written, count))
@@ -491,6 +494,10 @@ gear.task(function()
 
     -- the ability values
     check('abilities applied', applied.ok and applied.count > 0, applied.count)
+    check('every ability value written', applied.count == applied.edits, ('%s of %s'):format(applied.count, tostring(applied.edits)))
+    local art = gear.data.abilities[1001]      -- ReBorn: regeneration 4 + 4 per level (vanilla 5 + 3)
+    check('ability 1001 regeneration time reads back as ReBorn', art and art.regen_base == 4 and art.regen_per_level == 4,
+          art and (art.regen_base .. ' + ' .. art.regen_per_level))
     local abilities = gear.data.abilities
     local wrong = 0
     for _, s in ipairs(applied.samples or {}) do
